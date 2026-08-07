@@ -12,6 +12,7 @@ const gameClasses = [
     async claimRewards(): Promise<ClaimResponse> {
       const response = await fetch("https://sg-hk4e-api.hoyolab.com/event/sol/sign", {
         method: "POST",
+        credentials: "include",
         body: JSON.stringify({ act_id: "e202102251931481", lang: "en-us" }),
       });
       return await response.json();
@@ -20,6 +21,7 @@ const gameClasses = [
     async getClaimCount(): Promise<number> {
       const response = await fetch(
         "https://sg-hk4e-api.hoyolab.com/event/sol/resign_info?act_id=e202102251931481&lang=en-us",
+        { credentials: "include" },
       );
       return (await response.json()).data?.sign_cnt ?? -1;
     }
@@ -31,6 +33,7 @@ const gameClasses = [
     async claimRewards(): Promise<ClaimResponse> {
       const response = await fetch("https://sg-public-api.hoyolab.com/event/luna/hkrpg/os/sign", {
         method: "POST",
+        credentials: "include",
         body: JSON.stringify({ act_id: "e202303301540311", lang: "en-us" }),
       });
       return await response.json();
@@ -39,6 +42,7 @@ const gameClasses = [
     async getClaimCount(): Promise<number> {
       const response = await fetch(
         "https://sg-public-api.hoyolab.com/event/luna/hkrpg/os/info?lang=en-us&act_id=e202303301540311",
+        { credentials: "include" },
       );
       return (await response.json()).data?.total_sign_day ?? -1;
     }
@@ -50,6 +54,7 @@ const gameClasses = [
     async claimRewards(): Promise<ClaimResponse> {
       const response = await fetch("https://sg-public-api.hoyolab.com/event/luna/zzz/os/sign", {
         method: "POST",
+        credentials: "include",
         body: JSON.stringify({ act_id: "e202406031448091", lang: "en-us" }),
         headers: {
           "X-Rpc-Signgame": "zzz",
@@ -62,6 +67,7 @@ const gameClasses = [
       const response = await fetch(
         "https://sg-public-api.hoyolab.com/event/luna/zzz/os/info?lang=en-us&act_id=e202406031448091",
         {
+          credentials: "include",
           headers: {
             "X-Rpc-Signgame": "zzz",
           },
@@ -77,6 +83,7 @@ const gameClasses = [
     async claimRewards(): Promise<ClaimResponse> {
       const response = await fetch("https://sg-public-api.hoyolab.com/event/mani/sign", {
         method: "POST",
+        credentials: "include",
         body: JSON.stringify({ act_id: "e202110291205111", lang: "en-us" }),
       });
       return await response.json();
@@ -85,6 +92,7 @@ const gameClasses = [
     async getClaimCount(): Promise<number> {
       const response = await fetch(
         "https://sg-public-api.hoyolab.com/event/mani/info?lang=en-us&act_id=e202110291205111",
+        { credentials: "include" },
       );
       return (await response.json()).data?.total_sign_day ?? -1;
     }
@@ -96,6 +104,7 @@ const gameClasses = [
     async claimRewards(): Promise<ClaimResponse> {
       const response = await fetch("https://sg-public-api.hoyolab.com/event/luna/nxx/os/sign", {
         method: "POST",
+        credentials: "include",
         body: JSON.stringify({ act_id: "e202202281857121", lang: "en-us" }),
       });
       return await response.json();
@@ -104,6 +113,7 @@ const gameClasses = [
     async getClaimCount(): Promise<number> {
       const response = await fetch(
         "https://sg-public-api.hoyolab.com/event/luna/nxx/os/info?lang=en-us&act_id=e202202281857121",
+        { credentials: "include" },
       );
       return (await response.json()).data?.total_sign_day ?? -1;
     }
