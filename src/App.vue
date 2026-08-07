@@ -3,12 +3,23 @@ import GameOption from "./components/GameOption.vue";
 import ClaimButton from "./components/ClaimButton.vue";
 import AutoClaimSetting from "./components/AutoClaimSetting.vue";
 import NotificationDropdown from "./components/NotificationDropdown.vue";
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import ThemeSelector from "./components/ThemeSelector.vue";
 import HistoryTab from "./components/HistoryTab.vue";
 
+// Firefox treats MV3 host_permissions as optional and leaves them OFF by
+// default (Chrome grants them at install), so claims silently run without
+// HoYoLAB cookies and every game reports "Log in to Hoyolab first".
+const HOST_ORIGINS = { origins: ["https://hoyolab.com/*", "https://*.hoyolab.com/*"] };
+const hasHostPermission = ref(true);
+
+async function requestHostPermission(): Promise<void> {
+  hasHostPermission.value = await chrome.permissions.request(HOST_ORIGINS);
+}
+
 onMounted(async () => {
   setTimeout(() => window.HSStaticMethods.autoInit(), 100);
+  hasHostPermission.value = await chrome.permissions.contains(HOST_ORIGINS);
 });
 
 const extensionVersion = chrome.runtime.getManifest().version;
@@ -53,6 +64,20 @@ function openGithubIssuesTab(): void {
   </header>
 
   <div class="divider" />
+
+  <div v-if="!hasHostPermission" class="bg-warning/10 text-warning flex items-center gap-2 px-4 py-2 text-xs">
+    <span class="icon-[lucide--shield-alert] size-4 shrink-0"></span>
+    <span class="text-base-content/80">
+      Your browser hasn't granted access to hoyolab.com, so check-ins can't use your login.
+    </span>
+    <button
+      type="button"
+      @click="requestHostPermission()"
+      class="btn btn-text bg-warning/20 hover:bg-warning/40 text-base-content ml-auto shrink-0 rounded-md px-2 py-1 font-semibold"
+    >
+      Grant
+    </button>
+  </div>
 
   <nav class="tabs bg-base-200/60 space-x-2 px-2 py-2" role="tablist">
     <button
