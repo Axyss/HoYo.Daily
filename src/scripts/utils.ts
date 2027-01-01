@@ -8,9 +8,11 @@ dayjs.extend(timezone);
 
 export function getSecondsUntilNextMidnightUTC8(): number {
   const now = dayjs().tz("Asia/Shanghai");
-  const nextMidnight = now.add(1, "day").startOf("day");
   // Offset of 1 minute (00:01) to avoid issues with claiming at exactly midnight
-  const nextMidnightOffset = nextMidnight.add(1, "minute");
+  const midnightOffset = now.startOf("day").add(1, "minute");
+  const nextMidnightOffset = now.isBefore(midnightOffset)
+    ? midnightOffset
+    : midnightOffset.add(1, "day");
   return nextMidnightOffset.add(1, "second").diff(now, "second");
 }
 
