@@ -20,9 +20,9 @@ HoYoDaily is a browser extension that automatically claims your daily HoYoLAB ch
 ## Features
 
 <p>
-  <img src="docs/hoyodaily-full-1.png" width="32%" alt="HoYoDaily popup with every game claimed and a countdown to the next rewards" />
-  <img src="docs/hoyodaily-full-2.png" width="32%" alt="The six supported games: Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd, Tears of Themis and Petit Planet" />
-  <img src="docs/hoyodaily-full-3.png" width="32%" alt="HoYoDaily reward history showing what each game gave on a past day" />
+  <img src="docs/hoyodaily-full-1.png" width="258" alt="HoYoDaily popup with every game claimed and a countdown to the next rewards" />
+  <img src="docs/hoyodaily-full-2.png" width="258" alt="The six supported games: Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd, Tears of Themis and Petit Planet" />
+  <img src="docs/hoyodaily-full-3.png" width="258" alt="HoYoDaily reward history showing what each game gave on a past day" />
 </p>
 
 ## How to use
