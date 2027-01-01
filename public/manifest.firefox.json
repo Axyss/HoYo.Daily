@@ -1,6 +1,6 @@
 {
-  "name": "HoYoDaily: Automatic HoYoLab Check-In",
-  "description": "Automatic Daily Check-in for HoYoverse Games.",
+  "name": "HoYoDaily: HoYoverse daily check-ins, on autopilot",
+  "description": "Claims your HoYoLAB rewards automatically, once a day. Works with Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and more.",
   "version": "2.0.0",
   "manifest_version": 3,
   "icons": {
