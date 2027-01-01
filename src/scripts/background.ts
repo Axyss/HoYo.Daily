@@ -58,12 +58,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   await scheduleAlarm(DAILY_ALARM_NAME, {
     delayInMinutes: getMinutesUntilNextMidnightUTC8(),
   });
+  await scheduleAlarm(RETRY_ALARM_NAME, { delayInMinutes: RETRY_DELAY_MINUTES });
   try {
-    if (!(await getStorage("Settings")).autoClaimEnabled) {
-      console.log(`[background.ts]: Auto-claim is disabled, skipping automatic claim process`);
-      return;
-    }
-    await scheduleAlarm(RETRY_ALARM_NAME, { delayInMinutes: RETRY_DELAY_MINUTES });
     await queueClaim();
   } catch (error) {
     console.error("[background.ts]: Unexpected error", error);
@@ -71,19 +67,16 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 });
 
 // Claiming logic
-let lastClaim: Promise<unknown> = Promise.resolve();
+let lastClaim: Promise<void> = Promise.resolve();
 
 // Claims run one at a time, otherwise two of them could claim the same game at once
-function queueClaim(onlyIncludeGames: string[] = [], silent: boolean = false): Promise<boolean> {
+function queueClaim(onlyIncludeGames: string[] = [], silent: boolean = false): Promise<void> {
   const claim = lastClaim.then(() => claimSelectedGames(onlyIncludeGames, silent));
   lastClaim = claim.catch(() => {});
   return claim;
 }
 
 async function claimSelectedGames(onlyIncludeGames: string[], silent: boolean) {
-  let success = 0,
-    failed = 0;
-
   // Won't work well if onlyIncludeGames.length > 1 (Not a problem for now)
   await sendMessage({
     type: MessageType.CLAIMING,
@@ -107,10 +100,8 @@ async function claimSelectedGames(onlyIncludeGames: string[], silent: boolean) {
     if (!response) {
       // No need to notify it, it happens when the computer wakes up before its connection does
       isHoyolabUnreachable = true;
-      failed++;
       await claimError(game.name, "Couldn't reach HoYoLAB", true);
     } else if (response.retcode >= 0 || response.retcode === -5003) {
-      success++;
       await addHistoryEntry({
         game: game.name,
         itemIndex: (await game.getClaimCount().catch(() => -1)) - 1,
@@ -118,10 +109,8 @@ async function claimSelectedGames(onlyIncludeGames: string[], silent: boolean) {
       });
       await claimSuccess(game.name);
     } else if (response.retcode === -100) {
-      failed++;
       await claimError(game.name, LOGIN_ERROR, silent);
     } else {
-      failed++;
       await claimError(game.name, response.message, silent);
     }
   }
@@ -131,7 +120,6 @@ async function claimSelectedGames(onlyIncludeGames: string[], silent: boolean) {
     await chrome.alarms.clear(RETRY_ALARM_NAME);
   }
   await sendMessage({ type: MessageType.HISTORY_UPDATE });
-  return success > 0 && failed === 0;
 }
 
 async function claimSuccess(gameTitle: string) {
@@ -179,19 +167,7 @@ async function claimError(gameTitle: string, errorMessage: string, silent: boole
 
 // Message listeners
 listenMessage(MessageType.UI_CLAIM, async (response) => {
-  if ((await getStorage("Settings")).autoClaimEnabled) {
-    console.log("[background.ts]: Claiming due UI interaction");
-    const onlyIncludeGames = response.target === "all" ? [] : [response.target];
-    await queueClaim(onlyIncludeGames, response.content?.silent);
-  }
-});
-
-listenMessage(MessageType.MANUAL_CLAIM, async () => {
-  console.log("[background.ts]: Claiming manually");
-  if (await queueClaim()) {
-    // No errors occurred
-    await sendMessage({ type: MessageType.MANUAL_CLAIM_SUCCESS });
-  } else {
-    await sendMessage({ type: MessageType.MANUAL_CLAIM_ERROR });
-  }
+  console.log("[background.ts]: Claiming due UI interaction");
+  const onlyIncludeGames = response.target === "all" ? [] : [response.target];
+  await queueClaim(onlyIncludeGames, response.content?.silent);
 });
