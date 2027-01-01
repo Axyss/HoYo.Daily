@@ -14,7 +14,7 @@ HoYoDaily is a browser extension that automatically claims your daily HoYoLAB ch
 ## Demo
 
 <p>
-  <a href="https://youtu.be/SbStPvYoXX0"><img src="docs/demo.png" width="480" alt="Watch the HoYoDaily demo on YouTube" /></a>
+  <a href="https://youtu.be/hGJcrDcn8ec"><img src="docs/demo.png" width="480" alt="Watch the HoYoDaily demo on YouTube" /></a>
 </p>
 
 ## Features
