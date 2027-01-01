@@ -56,7 +56,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       console.log(`[background.ts]: Auto-claim is disabled, skipping automatic claim process`);
       return;
     }
-    await claimSelectedGames();
+    await queueClaim();
   } catch (error) {
     console.error("[background.ts]: Unexpected error", error);
   } finally {
@@ -67,7 +67,16 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 });
 
 // Claiming logic
-async function claimSelectedGames(onlyIncludeGames: string[] = []) {
+let lastClaim: Promise<unknown> = Promise.resolve();
+
+// Claims run one at a time, otherwise two of them could claim the same game at once
+function queueClaim(onlyIncludeGames: string[] = []): Promise<boolean> {
+  const claim = lastClaim.then(() => claimSelectedGames(onlyIncludeGames));
+  lastClaim = claim.catch(() => {});
+  return claim;
+}
+
+async function claimSelectedGames(onlyIncludeGames: string[]) {
   let success = 0,
     failed = 0;
 
@@ -153,16 +162,16 @@ listenMessage(MessageType.UI_CLAIM, async (response) => {
   if ((await getStorage("Settings")).autoClaimEnabled) {
     console.log("[background.ts]: Claiming due UI interaction");
     if (response.target === "all") {
-      await claimSelectedGames(); // confetti inconsistency (?)
+      await queueClaim(); // confetti inconsistency (?)
     } else {
-      await claimSelectedGames([response.target]);
+      await queueClaim([response.target]);
     }
   }
 });
 
 listenMessage(MessageType.MANUAL_CLAIM, async () => {
   console.log("[background.ts]: Claiming manually");
-  if (await claimSelectedGames()) {
+  if (await queueClaim()) {
     // No errors occurred
     await sendMessage({ type: MessageType.MANUAL_CLAIM_SUCCESS });
   } else {
