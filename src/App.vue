@@ -109,6 +109,8 @@ function openGithubIssuesTab(): void {
             <GameOption name="Honkai Impact 3rd" :icon="getImageUrl('hi3rd-icon', 'webp')" />
             <div class="divider px-4" />
             <GameOption name="Tears of Themis" :icon="getImageUrl('tot-icon', 'webp')" />
+            <div class="divider px-4" />
+            <GameOption name="Petit Planet" :icon="getImageUrl('pp-icon', 'webp')" />
           </div>
         </template>
         <template #fallback>
