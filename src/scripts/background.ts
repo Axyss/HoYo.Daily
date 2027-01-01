@@ -50,8 +50,12 @@ async function scheduleAlarm(alarmName: string, alarmInfo: object) {
 }
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
+  console.log(`[background.ts]: Alarm triggered: ${alarm.name}`);
+  // It goes first because the browser could stop the service worker in the middle of a claim
+  await scheduleAlarm(DAILY_ALARM_NAME, {
+    delayInMinutes: getMinutesUntilNextMidnightUTC8(),
+  });
   try {
-    console.log(`[background.ts]: Alarm triggered: ${alarm.name}`);
     if (!(await getStorage("Settings")).autoClaimEnabled) {
       console.log(`[background.ts]: Auto-claim is disabled, skipping automatic claim process`);
       return;
@@ -59,10 +63,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     await queueClaim();
   } catch (error) {
     console.error("[background.ts]: Unexpected error", error);
-  } finally {
-    await scheduleAlarm(DAILY_ALARM_NAME, {
-      delayInMinutes: getMinutesUntilNextMidnightUTC8(),
-    });
   }
 });
 
