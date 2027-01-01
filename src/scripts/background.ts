@@ -93,7 +93,10 @@ async function claimSelectedGames(onlyIncludeGames: string[]) {
     if (onlyIncludeGames.length > 0 && !onlyIncludeGames.includes(game.name)) continue;
 
     console.log(`[background.ts]: Attempting to claim rewards for ${game.name}`);
-    const response = await game.claimRewards();
+    const response = await game.claimRewards().catch((error) => {
+      console.error(`[background.ts]: Request failed for ${game.name}`, error);
+      return { retcode: -1, message: "Couldn't reach HoYoLAB" };
+    });
     console.log(`[background.ts]: Claim response for ${game.name}:`, response);
 
     if (response.retcode >= 0 || response.retcode === -5003) {
@@ -101,7 +104,7 @@ async function claimSelectedGames(onlyIncludeGames: string[]) {
       await claimSuccess(game.name);
       await addHistoryEntry({
         game: game.name,
-        itemIndex: (await game.getClaimCount()) - 1,
+        itemIndex: (await game.getClaimCount().catch(() => -1)) - 1,
         timestamp: dayjs().unix(),
       });
     } else if (response.retcode === -100) {
