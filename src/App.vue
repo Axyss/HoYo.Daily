@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import GameOption from "./components/GameOption.vue";
+import GameGrid from "./components/GameGrid.vue";
 import ClaimButton from "./components/ClaimButton.vue";
 import AutoClaimSetting from "./components/AutoClaimSetting.vue";
 import NotificationDropdown from "./components/NotificationDropdown.vue";
@@ -12,9 +12,6 @@ onMounted(async () => {
 });
 
 const extensionVersion = chrome.runtime.getManifest().version;
-function getImageUrl(name: string, ext: string): string {
-  return new URL(`./assets/${name}.${ext}`, import.meta.url).href;
-}
 
 function openGithubReleasesTab(): void {
   chrome.tabs.create({ url: "https://github.com/Axyss/HoYo.Daily/releases" });
@@ -78,12 +75,12 @@ function openGithubIssuesTab(): void {
   <div class="divider" />
 
   <!-- Tabs -->
-  <main class="w-full">
-    <!-- HistoryTab Tab Content -->
+  <main class="relative w-full">
+    <!-- HistoryTab Tab Content (covers the Games tab, which stays below to keep the same height) -->
     <div
       id="history-tab"
       role="tabpanel"
-      class="scrollbar scrollbar-thumb-primary scrollbar-w-1 hidden h-[410px] overflow-y-scroll p-4 pr-3 dark:h-[412px]"
+      class="scrollbar scrollbar-thumb-primary scrollbar-w-1 bg-base-100 absolute inset-0 z-10 hidden overflow-y-scroll p-4 pr-3"
     >
       <Suspense>
         <template #default>
@@ -96,22 +93,10 @@ function openGithubIssuesTab(): void {
     </div>
 
     <!-- Games Tab Content -->
-    <div id="main-tab" role="tabpanel" class="mt-0 p-0">
+    <div id="main-tab" role="tabpanel" class="mt-0 p-0 [&.hidden]:invisible [&.hidden]:block">
       <Suspense>
         <template #default>
-          <div class="scrollbar scrollbar-thumb-primary scrollbar-w-1 max-h-48.5 overflow-y-scroll">
-            <GameOption name="Genshin Impact" :icon="getImageUrl('genshin-icon', 'webp')" />
-            <div class="divider px-4" />
-            <GameOption name="Honkai Star Rail" :icon="getImageUrl('hsr-icon', 'webp')" />
-            <div class="divider px-4" />
-            <GameOption name="Zenless Zone Zero" :icon="getImageUrl('zzz-icon', 'webp')" />
-            <div class="divider px-4" />
-            <GameOption name="Honkai Impact 3rd" :icon="getImageUrl('hi3rd-icon', 'webp')" />
-            <div class="divider px-4" />
-            <GameOption name="Tears of Themis" :icon="getImageUrl('tot-icon', 'webp')" />
-            <div class="divider px-4" />
-            <GameOption name="Petit Planet" :icon="getImageUrl('pp-icon', 'webp')" />
-          </div>
+          <GameGrid />
         </template>
         <template #fallback>
           <div class="loading loading-spinner loading-sm" />
