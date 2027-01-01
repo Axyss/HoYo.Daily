@@ -11,6 +11,8 @@ import { gameInstances } from "./claimable.ts";
 
 const DAILY_ALARM_NAME: string = "daily-claim-alarm";
 const INSTANT_ALARM_NAME: string = "instant-claim-alarm";
+const RETRY_ALARM_NAME: string = "retry-claim-alarm";
+const RETRY_DELAY_MINUTES: number = 5;
 
 // Browser listeners
 chrome.runtime.onInstalled.addListener(async (detail) => {
@@ -60,6 +62,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       console.log(`[background.ts]: Auto-claim is disabled, skipping automatic claim process`);
       return;
     }
+    await scheduleAlarm(RETRY_ALARM_NAME, { delayInMinutes: RETRY_DELAY_MINUTES });
     await queueClaim();
   } catch (error) {
     console.error("[background.ts]: Unexpected error", error);
@@ -86,6 +89,7 @@ async function claimSelectedGames(onlyIncludeGames: string[]) {
     target: onlyIncludeGames.length === 0 ? "all" : onlyIncludeGames.join(""),
   });
 
+  let isHoyolabUnreachable = false;
   for (const game of gameInstances) {
     const gameSettings = await getStorage(game.name);
     if (!gameSettings?.enabled) continue;
@@ -95,11 +99,16 @@ async function claimSelectedGames(onlyIncludeGames: string[]) {
     console.log(`[background.ts]: Attempting to claim rewards for ${game.name}`);
     const response = await game.claimRewards().catch((error) => {
       console.error(`[background.ts]: Request failed for ${game.name}`, error);
-      return { retcode: -1, message: "Couldn't reach HoYoLAB" };
+      return null;
     });
     console.log(`[background.ts]: Claim response for ${game.name}:`, response);
 
-    if (response.retcode >= 0 || response.retcode === -5003) {
+    if (!response) {
+      // No need to notify it, it happens when the computer wakes up before its connection does
+      isHoyolabUnreachable = true;
+      failed++;
+      await claimError(game.name, "Couldn't reach HoYoLAB", true);
+    } else if (response.retcode >= 0 || response.retcode === -5003) {
       success++;
       await claimSuccess(game.name);
       await addHistoryEntry({
@@ -114,6 +123,11 @@ async function claimSelectedGames(onlyIncludeGames: string[]) {
       failed++;
       await claimError(game.name, response.message);
     }
+  }
+  if (isHoyolabUnreachable) {
+    await scheduleAlarm(RETRY_ALARM_NAME, { delayInMinutes: RETRY_DELAY_MINUTES });
+  } else {
+    await chrome.alarms.clear(RETRY_ALARM_NAME);
   }
   await sendMessage({ type: MessageType.HISTORY_UPDATE });
   return success > 0 && failed === 0;
@@ -138,7 +152,7 @@ async function claimSuccess(gameTitle: string) {
   }
 }
 
-async function claimError(gameTitle: string, errorMessage: string) {
+async function claimError(gameTitle: string, errorMessage: string, silent: boolean = false) {
   console.error(
     `[background.ts]: Failed to claim rewards for ${gameTitle}. Error: ${errorMessage}`,
   );
@@ -149,6 +163,7 @@ async function claimError(gameTitle: string, errorMessage: string) {
     content: errorMessage,
   });
 
+  if (silent) return;
   const notificationSetting = (await getStorage("Settings")).notificationState;
   if ([NotificationState.ENABLED, NotificationState.MINIMAL].includes(notificationSetting)) {
     chrome.notifications.create({
