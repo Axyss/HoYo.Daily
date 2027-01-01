@@ -3,9 +3,9 @@
 </p>
 
 ## Overview
-HoYoDaily is a browser extension that automatically claims your daily check-in rewards for HoYoverse games.
+HoYoDaily is a browser extension that automatically claims your daily HoYoLAB check-in rewards for HoYoverse games.
 <br>
-_Just set it up and forget about it! 🚀_
+_Just set it up and forget about it._
 
 ### Currently supporting:
 - Genshin Impact
@@ -14,6 +14,9 @@ _Just set it up and forget about it! 🚀_
 - Honkai Impact 3rd
 - Tears of Themis
 - Petit Planet
+
+## How to use
+Log in to [HoYoLAB](https://www.hoyolab.com/), open HoYoDaily and click a game to turn it on or off. The games you turn on get their rewards claimed automatically once a day. Use the arrows on the diamond to see what you got on previous days, and the gear icon to choose notifications and theme.
 
 ## Supported Browsers
 &nbsp;
@@ -34,8 +37,9 @@ _And probably other Chromium-based browsers, but I haven't tested those_
 
 ## Screenshots
 <p float="left">
-  <img src="./docs/hoyodaily-full-1.png" width=700 />
-  <img src="./docs/hoyodaily-full-2.png" width=700 />
+  <img src="./docs/hoyodaily-full-1.png" width=700 alt="HoYoDaily popup with every game claimed and a countdown to the next rewards" />
+  <img src="./docs/hoyodaily-full-2.png" width=700 alt="The six supported games: Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd, Tears of Themis and Petit Planet" />
+  <img src="./docs/hoyodaily-full-3.png" width=700 alt="HoYoDaily reward history showing what each game gave on a past day" />
 </p>
 
 ## Installation
@@ -61,7 +65,7 @@ Download the extension from one of the following stores:
 1. Clone the repository
    ```bash
    git clone https://github.com/Axyss/HoYo.Daily.git
-   cd HoYoDaily
+   cd HoYo.Daily
    ```
 
 2. Install dependencies
