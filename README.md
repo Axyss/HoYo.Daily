@@ -1,90 +1,49 @@
-<p align="center">
-  <img src="./public/icon128.png" alt="HoYoDaily Logo" width="128"/>
+<p>
+  <img src="docs/banner.png" alt="HoYoDaily: HoYoverse daily check-ins, on autopilot" />
 </p>
 
-## Overview
 HoYoDaily is a browser extension that automatically claims your daily HoYoLAB check-in rewards for HoYoverse games.
-<br>
-_Just set it up and forget about it._
-
-### Currently supporting:
-- Genshin Impact
-- Honkai Star Rail
-- Zenless Zone Zero
-- Honkai Impact 3rd
-- Tears of Themis
-- Petit Planet
-
-## How to use
-Log in to [HoYoLAB](https://www.hoyolab.com/), open HoYoDaily and click a game to turn it on or off. The games you turn on get their rewards claimed automatically once a day. Use the arrows on the diamond to see what you got on previous days, and the gear icon to choose notifications and theme.
-
-## Supported Browsers
-&nbsp;
-<img src="docs/chrome.svg" width=40 alt="Chrome Logo" />
-&nbsp;
-<img src="docs/firefox.svg" width=40 alt="Firefox Logo" />
-&nbsp;
-<img src="docs/edge.svg" width=40 alt="Edge Logo" />
-&nbsp;
-<img src="docs/opera-gx.svg" width=40 alt="Opera Logo" />
-&nbsp;
-<img src="docs/brave.svg" width=40 alt="Brave Logo" />
-&nbsp;
-<img src="docs/zen.svg" width=40 alt="Zen Logo" />
-&nbsp;
-
-_And probably other Chromium-based browsers, but I haven't tested those_
-
-## Screenshots
-<p float="left">
-  <img src="./docs/hoyodaily-full-1.png" width=700 alt="HoYoDaily popup with every game claimed and a countdown to the next rewards" />
-  <img src="./docs/hoyodaily-full-2.png" width=700 alt="The six supported games: Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd, Tears of Themis and Petit Planet" />
-  <img src="./docs/hoyodaily-full-3.png" width=700 alt="HoYoDaily reward history showing what each game gave on a past day" />
-</p>
 
 ## Installation
-Download the extension from one of the following stores:
-<p float="left">
-  <a href="https://chromewebstore.google.com/detail/hoyodaily/ahdcannooodfmkoplicldhfccebmbbem" target="_blank">
-    <img src="https://developer.chrome.com/static/docs/webstore/branding/image/UV4C4ybeBTsZt43U4xis.png" alt="Download from Chrome Store" />
-  </a>
-  &nbsp;
-  <a href="https://addons.mozilla.org/es-ES/firefox/addon/hoyodaily_check_in/" target="_blank">
-    <img src="https://extensionworkshop.com/assets/img/documentation/publish/get-the-addon-178x60px.dad84b42.png" alt="Download from Firefox Store" />
-  </a>
+
+<p>
+  <a href="https://chromewebstore.google.com/detail/hoyodaily/ahdcannooodfmkoplicldhfccebmbbem"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install-chrome-dark.png" /><img src="docs/install-chrome-light.png" width="300" alt="Install for Chrome, Edge, Opera GX and Brave" /></picture></a>&nbsp;
+  <a href="https://addons.mozilla.org/firefox/addon/hoyodaily_check_in/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install-firefox-dark.png" /><img src="docs/install-firefox-light.png" width="220" alt="Install for Firefox and Zen" /></picture></a>
 </p>
+
+## Features
+
+<p>
+  <img src="docs/hoyodaily-full-1.png" width="32%" alt="HoYoDaily popup with every game claimed and a countdown to the next rewards" />
+  <img src="docs/hoyodaily-full-2.png" width="32%" alt="The six supported games: Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd, Tears of Themis and Petit Planet" />
+  <img src="docs/hoyodaily-full-3.png" width="32%" alt="HoYoDaily reward history showing what each game gave on a past day" />
+</p>
+
+## How to use
+
+1. Log in to [HoYoLAB](https://www.hoyolab.com/).
+2. Open HoYoDaily and click the games you want to turn on.
+
+Enabled games are claimed once a day. If your browser was closed at the daily reset, they're claimed when you open it that day.
 
 ## Development
 
-### Prerequisites
-- Node.js v22 or higher
-- npm
+Requires Node.js 22 or later.
 
-### Getting Started
+```bash
+git clone https://github.com/Axyss/HoYo.Daily.git
+cd HoYo.Daily
+npm install
 
-1. Clone the repository
-   ```bash
-   git clone https://github.com/Axyss/HoYo.Daily.git
-   cd HoYo.Daily
-   ```
+npm run build:chrome
+npm run build:firefox
 
-2. Install dependencies
-   ```bash
-   npm install
-   ```
-   
-3. Build the extension based on the target browser
-   ```bash
-   npm run build:chrome
-   npm run build:firefox
-   ```
+# Hot-reload during development
+npm run watch
+```
 
-4. (Optional) For hot-reload during development
-   ```bash
-   npm run watch
-   ```
+The builds are output to `dist/chrome` and `dist/firefox`. Load them unpacked from `chrome://extensions` with developer mode on, or in Firefox from `about:debugging` as a temporary add-on.
 
 ## License
 
 This project is licensed under the [MIT license](LICENSE).
-
