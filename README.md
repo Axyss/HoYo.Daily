@@ -11,6 +11,12 @@ HoYoDaily is a browser extension that automatically claims your daily HoYoLAB ch
   <a href="https://addons.mozilla.org/firefox/addon/hoyodaily_check_in/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/install-firefox-dark.png" /><img src="docs/install-firefox-light.png" width="220" alt="Install for Firefox and Zen" /></picture></a>
 </p>
 
+## Demo
+
+<p>
+  <a href="https://youtu.be/SbStPvYoXX0"><img src="docs/demo.png" width="480" alt="Watch the HoYoDaily demo on YouTube" /></a>
+</p>
+
 ## Features
 
 <p>
