@@ -89,7 +89,7 @@ async function claimSelectedGames(onlyIncludeGames: string[] = []) {
 
     if (response.retcode >= 0 || response.retcode === -5003) {
       success++;
-      await claimSuccess(game.name, gameSettings);
+      await claimSuccess(game.name);
       await addHistoryEntry({
         game: game.name,
         itemIndex: (await game.getClaimCount()) - 1,
@@ -97,21 +97,22 @@ async function claimSelectedGames(onlyIncludeGames: string[] = []) {
       });
     } else if (response.retcode === -100) {
       failed++;
-      await claimError(game.name, gameSettings, "Log in to Hoyolab first");
+      await claimError(game.name, "Log in to Hoyolab first");
     } else {
       failed++;
-      await claimError(game.name, gameSettings, response.message);
+      await claimError(game.name, response.message);
     }
   }
   await sendMessage({ type: MessageType.HISTORY_UPDATE });
   return success > 0 && failed === 0;
 }
 
-async function claimSuccess(gameTitle: string, gameSettings: any) {
+async function claimSuccess(gameTitle: string) {
   console.log(`[background.ts]: Successfully claimed rewards for ${gameTitle}`);
-  gameSettings.lastClaim = dayjs().unix() - getSecondsSinceLastMidnightUTC8();
-  gameSettings.lastError = null;
-  await setStorage(gameTitle, gameSettings);
+  await setStorage(gameTitle, {
+    lastClaim: dayjs().unix() - getSecondsSinceLastMidnightUTC8(),
+    lastError: null,
+  });
   await sendMessage({ type: MessageType.CLAIM_SUCCESS, target: gameTitle });
 
   const notificationSetting = (await getStorage("Settings")).notificationState;
@@ -125,12 +126,11 @@ async function claimSuccess(gameTitle: string, gameSettings: any) {
   }
 }
 
-async function claimError(gameTitle: string, gameSettings: any, errorMessage: string) {
+async function claimError(gameTitle: string, errorMessage: string) {
   console.error(
     `[background.ts]: Failed to claim rewards for ${gameTitle}. Error: ${errorMessage}`,
   );
-  gameSettings.lastError = errorMessage;
-  await setStorage(gameTitle, gameSettings);
+  await setStorage(gameTitle, { lastError: errorMessage });
   await sendMessage({
     type: MessageType.CLAIM_ERROR,
     target: gameTitle,
