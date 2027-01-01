@@ -1,5 +1,5 @@
 <p>
-  <img src="docs/banner.png" alt="HoYoDaily: HoYoverse daily check-ins, on autopilot" />
+  <img src="docs/banner.png" alt="HoYoDaily: HoYoLAB daily check-ins, on autopilot" />
 </p>
 
 HoYoDaily is a browser extension that automatically claims your daily HoYoLAB check-in rewards for HoYoverse games.
