@@ -2,6 +2,7 @@ import {
   getMinutesUntilNextMidnightUTC8,
   getSecondsSinceLastMidnightUTC8,
   happenedMoreThanADayAgo,
+  LOGIN_ERROR,
   NotificationState,
 } from "./utils.ts";
 import dayjs from "dayjs";
@@ -53,7 +54,7 @@ async function scheduleAlarm(alarmName: string, alarmInfo: object) {
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   console.log(`[background.ts]: Alarm triggered: ${alarm.name}`);
-  // It goes first because the browser could stop the service worker in the middle of a claim
+  // They go first because the browser could stop the service worker in the middle of a claim
   await scheduleAlarm(DAILY_ALARM_NAME, {
     delayInMinutes: getMinutesUntilNextMidnightUTC8(),
   });
@@ -73,13 +74,13 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 let lastClaim: Promise<unknown> = Promise.resolve();
 
 // Claims run one at a time, otherwise two of them could claim the same game at once
-function queueClaim(onlyIncludeGames: string[] = []): Promise<boolean> {
-  const claim = lastClaim.then(() => claimSelectedGames(onlyIncludeGames));
+function queueClaim(onlyIncludeGames: string[] = [], silent: boolean = false): Promise<boolean> {
+  const claim = lastClaim.then(() => claimSelectedGames(onlyIncludeGames, silent));
   lastClaim = claim.catch(() => {});
   return claim;
 }
 
-async function claimSelectedGames(onlyIncludeGames: string[]) {
+async function claimSelectedGames(onlyIncludeGames: string[], silent: boolean) {
   let success = 0,
     failed = 0;
 
@@ -93,7 +94,7 @@ async function claimSelectedGames(onlyIncludeGames: string[]) {
   for (const game of gameInstances) {
     const gameSettings = await getStorage(game.name);
     if (!gameSettings?.enabled) continue;
-    if (!happenedMoreThanADayAgo(gameSettings.lastClaim)) continue;
+    if (!happenedMoreThanADayAgo(gameSettings.lastClaim ?? 0)) continue;
     if (onlyIncludeGames.length > 0 && !onlyIncludeGames.includes(game.name)) continue;
 
     console.log(`[background.ts]: Attempting to claim rewards for ${game.name}`);
@@ -110,18 +111,18 @@ async function claimSelectedGames(onlyIncludeGames: string[]) {
       await claimError(game.name, "Couldn't reach HoYoLAB", true);
     } else if (response.retcode >= 0 || response.retcode === -5003) {
       success++;
-      await claimSuccess(game.name);
       await addHistoryEntry({
         game: game.name,
         itemIndex: (await game.getClaimCount().catch(() => -1)) - 1,
         timestamp: dayjs().unix(),
       });
+      await claimSuccess(game.name);
     } else if (response.retcode === -100) {
       failed++;
-      await claimError(game.name, "Log in to Hoyolab first");
+      await claimError(game.name, LOGIN_ERROR, silent);
     } else {
       failed++;
-      await claimError(game.name, response.message);
+      await claimError(game.name, response.message, silent);
     }
   }
   if (isHoyolabUnreachable) {
@@ -152,7 +153,7 @@ async function claimSuccess(gameTitle: string) {
   }
 }
 
-async function claimError(gameTitle: string, errorMessage: string, silent: boolean = false) {
+async function claimError(gameTitle: string, errorMessage: string, silent: boolean) {
   console.error(
     `[background.ts]: Failed to claim rewards for ${gameTitle}. Error: ${errorMessage}`,
   );
@@ -164,7 +165,8 @@ async function claimError(gameTitle: string, errorMessage: string, silent: boole
   });
 
   if (silent) return;
-  const notificationSetting = (await getStorage("Settings")).notificationState;
+  const notificationSetting =
+    (await getStorage("Settings")).notificationState ?? NotificationState.MINIMAL;
   if ([NotificationState.ENABLED, NotificationState.MINIMAL].includes(notificationSetting)) {
     chrome.notifications.create({
       type: "basic",
@@ -179,11 +181,8 @@ async function claimError(gameTitle: string, errorMessage: string, silent: boole
 listenMessage(MessageType.UI_CLAIM, async (response) => {
   if ((await getStorage("Settings")).autoClaimEnabled) {
     console.log("[background.ts]: Claiming due UI interaction");
-    if (response.target === "all") {
-      await queueClaim(); // confetti inconsistency (?)
-    } else {
-      await queueClaim([response.target]);
-    }
+    const onlyIncludeGames = response.target === "all" ? [] : [response.target];
+    await queueClaim(onlyIncludeGames, response.content?.silent);
   }
 });
 

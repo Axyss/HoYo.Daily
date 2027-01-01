@@ -1,24 +1,80 @@
 @import "tailwindcss";
-@import "../../node_modules/flyonui/variants.css";
 
 @plugin "@iconify/tailwind4";
 
-@plugin "flyonui/theme" {
-  name: "black";
-  prefersdark: true;
-  --color-primary: #7033ff;
-  --color-base-100: #090909;
-  --color-base-200: #151517;
-  --color-success: #05df72;
-  --color-info: #51a2ff;
-  --color-error: #ff6467;
+@custom-variant dark (&:where([data-theme=black], [data-theme=black] *));
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
 }
 
-@plugin "flyonui" {
-  themes: light --default;
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
 }
-@plugin 'tailwind-scrollbar' {
-  nocompatible: true;
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
 }
-@source "./node_modules/flyonui/dist/index.js";
-@custom-variant dark (&:where([data-theme=black], [data-theme=black] *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: #fff;
+    --foreground: oklch(37.57% 0.022 281.8);
+    --muted: oklch(52% 0.02 285);
+    --primary: oklch(57.59% 0.247 287.24);
+    --primary-dark: oklch(50.5% 0.235 286);
+    --link: var(--primary);
+    --success: oklch(67% 0.2 147);
+    --error: oklch(60% 0.222 25.86);
+    --seal-content: #fff;
+    --piece: oklch(95.2% 0.012 296);
+    --piece-reward: oklch(89% 0.062 292);
+    --piece-border: rgb(40 20 90 / 0.16);
+    --disabled-opacity: 0.5;
+    --backdrop-center: oklch(95.8% 0.026 292);
+    --backdrop-edge: oklch(97.6% 0.009 294);
+  }
+
+  :root[data-theme="black"] {
+    color-scheme: dark;
+    --background: #090909;
+    --foreground: oklch(96% 0.001 286);
+    --muted: oklch(70% 0.008 286);
+    --primary: #7033ff;
+    --primary-dark: #5620d8;
+    --link: #a487ff;
+    --success: #05df72;
+    --error: #ff6467;
+    --seal-content: #08130c;
+    --piece: #1b1b20;
+    --piece-reward: oklch(35% 0.1 289);
+    --piece-border: transparent;
+    --disabled-opacity: 0.42;
+    --backdrop-center: #18122b;
+    --backdrop-edge: #101013;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
