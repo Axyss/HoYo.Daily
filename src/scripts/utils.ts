@@ -32,6 +32,13 @@ export function happenedMoreThanADayAgo(epoch: number): boolean {
   return dayjs().unix() - epoch >= 86400;
 }
 
+// Days since 1970 in HoYoLAB's time zone (UTC+8), which is the one that decides when a day ends
+export function getCheckInDay(epoch: number = dayjs().unix()): number {
+  return Math.floor((epoch + 8 * 3600) / 86400);
+}
+
+export const LOGIN_ERROR = "Not logged in to HoYoLAB";
+
 export enum NotificationState {
   DISABLED = "disabled",
   MINIMAL = "minimal",
